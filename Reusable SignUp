@@ -1,0 +1,122 @@
+import pytest
+from appium import webdriver
+from appium.options.android import UiAutomator2Options
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+import time
+import re
+from datetime import datetime, timedelta
+import traceback
+
+caps = {
+    "platformName": "Android",
+    "platformVersion": "15",
+    "deviceName": "Add Your Device name here",
+    "appPackage": "add package name here",
+    "appActivity": "add app activity",
+    "automationName": " add automation name",
+    "noReset": True
+}
+
+options = UiAutomator2Options().load_capabilities(caps)
+driver = webdriver.Remote("http://localhost:4723", options=options)
+wait = WebDriverWait(driver, 15)
+
+def safe_find(by, locator):
+    return wait.until(EC.presence_of_element_located((by, locator)))
+
+try:
+    register_button = safe_find(By.ACCESSIBILITY_ID, "Locator name")
+    register_button.click()
+
+    # Use wait for each field instead of direct find_element
+    first_name_field = safe_find(By.XPATH, "Add  value , for finding value use appium inspector")
+    last_name_field = safe_find(By.XPATH, "Add  value ,for finding value use appium inspector)
+    email_field = safe_find(By.XPATH, "Add  value , for finding value use appium inspector")
+    dob_field = safe_find(By.XPATH, 'Add  value , for finding value use appium inspector')
+    # dob_confirm_btn = driver.find_element(By.ID,"android:id/button1")
+    phone_field = safe_find(By.XPATH, "Add  value , for finding value use appium inspector")
+    password_field = safe_find(By.XPATH, "Add  value , for finding value use appium inspector")
+    confirm_password_field = safe_find(By.XPATH, "Add  value , for finding value use appium inspector")
+    checkbox1 = safe_find(By.XPATH, "Add  value , for finding value use appium inspector")
+
+    first_name = "John"
+    last_name = "Doe"
+    email = "BCDl@gmail.com"
+    phone = "545-373-2634"
+    dob = "1994-02-02"
+    password = "Aa123456!"
+
+    def test_validate_email(email):
+        return re.match(r"^[\w\.-]+@[\w\.-]+\.\w+$", email)
+
+    def validate_dob(dob):
+        dob_date = datetime.strptime(dob, "%Y-%m-%d")
+        min_age_date = datetime.now() - timedelta(days=18*365)
+        return dob_date <= min_age_date
+
+    def validate_phone(phone):
+        return re.match(r"^\d{3}-\d{3}-\d{4}$", phone)
+
+    def validate_password(password):
+        return re.match(r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$", password)
+
+    if first_name and last_name:
+        first_name_field.clear()
+        first_name_field.send_keys(first_name)
+        last_name_field.clear()
+        last_name_field.send_keys(last_name)
+    else:
+        print("Invalid name input.")
+
+    if validate_email(email):
+        email_field.clear()
+        email_field.send_keys(email)
+    else:
+        print("Invalid email format.")
+
+    if validate_dob(dob):
+        dob_field.click()
+        time.sleep(2)
+
+        dob_confirm_btn = wait.until(
+            EC.element_to_be_clickable((By.ID, "Add  value , for finding value use appium inspector"))
+        )
+        dob_confirm_btn.click()
+        time.sleep(2)
+        # dob_confirm_btn.click()
+    else:
+        print("User must be at least 18 years old!")
+
+    if validate_phone(phone):
+        phone_field.clear()
+        phone_field.send_keys(phone)
+    else:
+        print("Invalid phone number format!")
+
+    if validate_password(password):
+        password_field.clear()
+        password_field.send_keys(password)
+        confirm_password_field.clear()
+        confirm_password_field.send_keys(password)
+    else:
+        print("Password does not meet strength requirements!")
+
+    if not checkbox1.is_selected():
+        checkbox1.click()
+
+
+    # Optional submit button click if needed
+    register_submit_button = safe_find(By.ACCESSIBILITY_ID, "Add  value , for finding value use appium inspector")
+    register_submit_button.click()
+
+
+except Exception as e:
+    print("[!] Exception occurred:", e)
+    print(driver.page_source)
+    traceback.print_exc()
+
+finally:
+    time.sleep(5)
+    driver.quit()
